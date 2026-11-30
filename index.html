@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyMate AI | Personal Learning Assistant</title>
+
+<style>
+:root {
+  --primary: #6558d3;
+  --primary-dark: #5043b5;
+  --background: #f5f6fc;
+  --surface: #ffffff;
+  --text: #20243a;
+  --muted: #777d91;
+  --border: #e8e9f1;
+  --green: #159b76;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Inter, Arial, sans-serif;
+  background: var(--background);
+  color: var(--text);
+}
+
+.app {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 250px;
+  background: #fff;
+  border-right: 1px solid var(--border);
+  padding: 28px 18px;
+  position: fixed;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  z-index: 5;
+}
+
+.logo {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--primary);
+  padding: 5px 12px 35px;
+}
+
+.logo span {
+  color: var(--text);
+}
+
+.nav-label {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.3px;
+  padding: 10px 12px;
+}
+
+.nav-btn {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: #62677b;
+  padding: 13px 14px;
+  text-align: left;
+  border-radius: 10px;
+  margin-bottom: 5px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  transition: .2s;
+}
+
+.nav-btn:hover,
+.nav-btn.active {
+  background: #efedff;
+  color: var(--primary);
+}
+
+.sidebar-bottom {
+  margin-top: auto;
+  padding: 15px 12px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.main {
+  margin-left: 250px;
+  width: calc(100% - 250px);
+  padding: 30px 38px;
+  max-width: 1600px;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+  gap: 15px;
+}
+
+.topbar h1 {
+  font-size: 25px;
+}
+
+.topbar p {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 6px;
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: white;
+  padding: 8px 13px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #e9e5ff;
+  color: var(--primary);
+  font-weight: 800;
+}
+
+.page {
+  display: none;
+}
+
+.page.active {
+  display: block;
+}
+
+.welcome {
+  background: linear-gradient(115deg, #6558d3, #9387f0);
+  color: white;
+  border-radius: 18px;
+  padding: 30px;
+  margin-bottom: 25px;
+}
+
+.welcome h2 {
+  font-size: 25px;
+  margin-bottom: 10px;
+}
+
+.welcome p {
+  color: #eeeaff;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.welcome button {
+  margin-top: 20px;
+  background: white;
+  color: var(--primary);
+}
+
+button {
+  border: none;
+  border-radius: 9px;
+  padding: 11px 17px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: .2s;
+}
+
+button:hover {
+  opacity: .9;
+  transform: translateY(-1px);
+}
+
+.primary-btn {
+  background: var(--primary);
+  color: white;
+}
+
+.secondary-btn {
+  background: #efedff;
+  color: var(--primary);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-bottom: 25px;
+}
+
+.stat-card,
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 22px;
+}
+
+.stat-card small {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.stat-card h2 {
+  font-size: 27px;
+  margin: 12px 0 5px;
+}
+
+.stat-card p {
+  color: var(--green);
+  font-size: 12px;
+}
+
+.section-title {
+  font-size: 18px;
+  margin: 25px 0 15px;
+}
+
+.tools-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+}
+
+.tool-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 22px;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.tool-card:hover {
+  border-color: var(--primary);
+  transform: translateY(-3px);
+}
+
+.tool-icon {
+  font-size: 25px;
+  margin-bottom: 14px;
+}
+
+.tool-card h3 {
+  font-size: 16px;
+  margin-bottom: 8px;
+}
+
+.tool-card p {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.card {
+  margin-bottom: 20px;
+}
+
+.card h3 {
+  font-size: 17px;
+  margin-bottom: 15px;
+}
+
+textarea,
+input,
+select {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 13px;
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  margin-bottom: 13px;
+  background: white;
+  color: var(--text);
+}
+
+textarea:focus,
+input:focus,
+select:focus {
+  border-color: var(--primary);
+}
+
+textarea {
+  resize: vertical;
+  min-height: 110px;
+}
+
+.chat-box {
+  height: 360px;
+  overflow-y: auto;
+  padding: 15px;
+  background: #fafaff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 15px;
+}
+
+.message {
+  padding: 12px 15px;
+  border-radius: 12px;
+  margin-bottom: 12px;
+  max-width: 85%;
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.message.user {
+  background: #e9e5ff;
+  margin-left: auto;
+}
+
+.message.ai {
+  background: white;
+  border: 1px solid var(--border);
+}
+
+.input-row {
+  display: flex;
+  gap: 10px;
+}
+
+.input-row input {
+  margin: 0;
+}
+
+.output {
+  margin-top: 20px;
+  padding: 20px;
+  border-radius: 12px;
+  background: #fafaff;
+  border: 1px solid var(--border);
+  white-space: pre-wrap;
+  line-height: 1.8;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  display: none;
+}
+
+.task-form {
+  display: flex;
+  gap: 10px;
+}
+
+.task-form input {
+  margin: 0;
+}
+
+.task-list {
+  list-style: none;
+  margin-top: 18px;
+}
+
+.task-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 5px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+
+.task-item span {
+  flex: 1;
+}
+
+.task-item.done span {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.delete-btn {
+  color: #d9534f;
+  background: #fff0f0;
+  padding: 7px 10px;
+}
+
+.loading {
+  color: var(--primary);
+  font-size: 13px;
+  margin-top: 12px;
+}
+
+.empty {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.connection-status {
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.connection-status.online {
+  color: #13795b;
+  background: #eaf8f2;
+  border-color: #ccefe0;
+}
+
+.connection-status.offline {
+  color: #a33b35;
+  background: #fff0ef;
+  border-color: #f5d1ce;
+}
+
+button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.message.error {
+  background: #fff4f2;
+  border: 1px solid #f2d1cc;
+  color: #8d3029;
+}
+
+@media(max-width: 800px) {
+  .sidebar {
+    width: 190px;
+  }
+
+  .main {
+    margin-left: 190px;
+    width: calc(100% - 190px);
+    padding: 22px;
+  }
+
+  .stats {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media(max-width: 600px) {
+  .app {
+    display: block;
+  }
+
+  .sidebar {
+    position: static;
+    width: 100%;
+    height: auto;
+    padding: 12px;
+  }
+
+  .logo {
+    padding: 8px;
+  }
+
+  .nav-label,
+  .sidebar-bottom {
+    display: none;
+  }
+
+  .sidebar nav {
+    display: flex;
+    overflow-x: auto;
+    gap: 5px;
+  }
+
+  .nav-btn {
+    width: auto;
+    white-space: nowrap;
+    padding: 10px;
+  }
+
+  .main {
+    margin: 0;
+    width: 100%;
+    padding: 18px;
+  }
+
+  .topbar h1 {
+    font-size: 20px;
+  }
+
+  .tools-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .welcome h2 {
+    font-size: 21px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<aside class="sidebar">
+  <div class="logo">StudyMate <span>AI.</span></div>
+
+  <div class="nav-label">MAIN MENU</div>
+
+  <nav>
+    <button class="nav-btn active" data-page="dashboard">▦ Dashboard</button>
+    <button class="nav-btn" data-page="tutor">✦ AI Tutor</button>
+    <button class="nav-btn" data-page="notes">▤ Notes Maker</button>
+    <button class="nav-btn" data-page="quiz">☑ Quiz Generator</button>
+    <button class="nav-btn" data-page="planner">◷ Study Planner</button>
+  </nav>
+
+  <div class="sidebar-bottom">
+    <strong>StudyMate AI</strong><br><br>
+    Your personal learning companion.
+  </div>
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+  <div>
+    <h1 id="pageTitle">Dashboard</h1>
+    <p>Your personal AI-powered learning space</p>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+    <div id="connectionStatus" class="connection-status" role="status">Checking AI connection…</div>
+    <div class="profile">
+      <div class="avatar">S</div>
+      <span>Student</span>
+    </div>
+  </div>
+</header>
+
+<!-- DASHBOARD -->
+<section class="page active" id="dashboard">
+
+  <div class="welcome">
+    <h2>Welcome to StudyMate AI! 👋</h2>
+    <p>Learn smarter, stay organized and achieve your academic goals with your personal AI learning assistant.</p>
+    <button onclick="showPage('tutor')">Start Learning →</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card">
+      <small>Study Tools</small>
+      <h2>4</h2>
+      <p>Tools available</p>
+    </div>
+
+    <div class="stat-card">
+      <small>Study Tasks</small>
+      <h2 id="taskCount">0</h2>
+      <p>Your planned activities</p>
+    </div>
+
+    <div class="stat-card">
+      <small>Completed Tasks</small>
+      <h2 id="completedCount">0</h2>
+      <p>Keep making progress</p>
+    </div>
+  </div>
+
+  <h2 class="section-title">Your Learning Tools</h2>
+
+  <div class="tools-grid">
+
+    <div class="tool-card" onclick="showPage('tutor')">
+      <div class="tool-icon">🤖</div>
+      <h3>AI Tutor</h3>
+      <p>Ask questions and understand difficult concepts through simple explanations.</p>
+    </div>
+
+    <div class="tool-card" onclick="showPage('notes')">
+      <div class="tool-icon">📝</div>
+      <h3>Notes Maker</h3>
+      <p>Generate organized study notes from any academic topic.</p>
+    </div>
+
+    <div class="tool-card" onclick="showPage('quiz')">
+      <div class="tool-icon">🧠</div>
+      <h3>Quiz Generator</h3>
+      <p>Test your knowledge with AI-generated multiple-choice questions.</p>
+    </div>
+
+    <div class="tool-card" onclick="showPage('planner')">
+      <div class="tool-icon">📅</div>
+      <h3>Study Planner</h3>
+      <p>Organize your daily learning activities and track completed tasks.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- AI TUTOR -->
+<section class="page" id="tutor">
+
+  <h2 class="section-title">Your Personal AI Tutor 🤖</h2>
+
+  <div class="card">
+    <h3>Ask StudyMate AI</h3>
+
+    <div style="display:flex;justify-content:flex-end;margin-bottom:10px">
+      <button class="secondary-btn" type="button" onclick="clearChat()">Clear conversation</button>
+    </div>
+
+    <div class="chat-box" id="chatBox" aria-live="polite">
+      <div class="message ai">
+        Hello! 👋 I'm StudyMate AI.
+
+        Ask me anything about programming, mathematics, science or your academic subjects. I'll explain it in simple language!
+      </div>
+    </div>
+
+    <div class="input-row">
+      <input id="chatInput" placeholder="Ask your question..." autocomplete="off" />
+      <button class="primary-btn" id="sendButton" onclick="sendMessage()">Send</button>
+    </div>
+
+    <p class="empty" style="margin-top:10px">StudyMate uses Gemini AI. Do not enter passwords or private personal information.</p>
+
+    <div class="loading" id="chatStatus"></div>
+  </div>
+</section>
+
+<!-- NOTES -->
+<section class="page" id="notes">
+
+  <h2 class="section-title">AI Notes Maker 📝</h2>
+
+  <div class="card">
+    <h3>Generate Study Notes</h3>
+
+    <input id="notesTopic" placeholder="Enter topic (e.g. Object Oriented Programming)" />
+
+    <textarea id="notesDetails" placeholder="Any specific instructions? (Optional)"></textarea>
+
+    <button class="primary-btn" onclick="generateContent('notes')">Generate Notes</button>
+
+    <div class="loading" id="notesStatus"></div>
+    <div class="output" id="notesOutput"></div>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section class="page" id="quiz">
+
+  <h2 class="section-title">AI Quiz Generator 🧠</h2>
+
+  <div class="card">
+    <h3>Create Your Practice Quiz</h3>
+
+    <input id="quizTopic" placeholder="Enter topic (e.g. Java Programming)" />
+
+    <textarea id="quizDetails" placeholder="Number of questions, difficulty level or other instructions (Optional)"></textarea>
+
+    <button class="primary-btn" onclick="generateContent('quiz')">Generate Quiz</button>
+
+    <div class="loading" id="quizStatus"></div>
+    <div class="output" id="quizOutput"></div>
+  </div>
+</section>
+
+<!-- PLANNER -->
+<section class="page" id="planner">
+
+  <h2 class="section-title">Your Study Planner 📅</h2>
+
+  <div class="card">
+    <h3>Manage Your Study Tasks</h3>
+
+    <div class="task-form">
+      <input id="taskInput" placeholder="Enter a study task..." />
+      <button class="primary-btn" onclick="addTask()">Add</button>
+    </div>
+
+    <ul class="task-list" id="taskList"></ul>
+  </div>
+</section>
+
+</main>
+</div>
+
+<script>
+const navButtons = document.querySelectorAll('.nav-btn');
+const connectionStatus = document.getElementById('connectionStatus');
+
+let chatHistory = [];
+
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(section => {
+    section.classList.remove('active');
+  });
+
+  const target = document.getElementById(page);
+  if (!target) return;
+
+  target.classList.add('active');
+
+  navButtons.forEach(button => {
+    button.classList.toggle('active', button.dataset.page === page);
+  });
+
+  const titles = {
+    dashboard: 'Dashboard',
+    tutor: 'AI Tutor',
+    notes: 'Notes Maker',
+    quiz: 'Quiz Generator',
+    planner: 'Study Planner'
+  };
+
+  document.getElementById('pageTitle').textContent =
+    titles[page] || 'StudyMate AI';
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+navButtons.forEach(button => {
+  button.addEventListener('click', () => showPage(button.dataset.page));
+});
+
+// Send requests safely and handle non-JSON server responses
+async function apiRequest(url, payload) {
+  let response;
+
+  try {
+    response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(payload)
+    });
+  } catch (_error) {
+    throw new Error(
+      'Cannot connect to the StudyMate server. Make sure npm start is running and open the app at http://localhost:5000.'
+    );
+  }
+
+  const raw = await response.text();
+
+  let data;
+
+  try {
+    data = raw ? JSON.parse(raw) : {};
+  } catch (_error) {
+    throw new Error(
+      `The server returned an unexpected response (HTTP ${response.status}). Restart the correct Node server and open the app through http://localhost:5000, not by opening index.html directly.`
+    );
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      data.error || `Request failed (HTTP ${response.status}).`
+    );
+  }
+
+  return data;
+}
+
+function addChatMessage(text, type = 'ai') {
+  const chatBox = document.getElementById('chatBox');
+
+  const div = document.createElement('div');
+  div.className = `message ${type}`;
+  div.textContent = text;
+
+  chatBox.appendChild(div);
+  chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+// Check backend and API key configuration
+async function checkConnection() {
+  try {
+    const response = await fetch('/api/health');
+    const data = await response.json();
+
+    if (!response.ok || !data.ok) {
+      throw new Error('Server unavailable');
+    }
+
+    if (data.aiConfigured) {
+      connectionStatus.textContent =
+        `● AI server ready · ${data.model}`;
+
+      connectionStatus.className =
+        'connection-status online';
+
+      connectionStatus.title =
+        'The server detected your API key. Send a message to verify actual model access.';
+    } else {
+      connectionStatus.textContent = '● AI key missing';
+      connectionStatus.className =
+        'connection-status offline';
+
+      connectionStatus.title = data.message;
+    }
+
+  } catch (_error) {
+    connectionStatus.textContent = '● Server offline';
+    connectionStatus.className = 'connection-status offline';
+
+    connectionStatus.title =
+      'Start the app with npm start and open http://localhost:5000.';
+  }
+}
+
+// AI Tutor
+async function sendMessage() {
+  const input = document.getElementById('chatInput');
+  const status = document.getElementById('chatStatus');
+  const button = document.getElementById('sendButton');
+
+  const message = input.value.trim();
+
+  if (!message) {
+    input.focus();
+    return;
+  }
+
+  addChatMessage(message, 'user');
+
+  input.value = '';
+  input.focus();
+
+  button.disabled = true;
+  status.textContent = 'StudyMate is thinking…';
+
+  try {
+    const data = await apiRequest('/api/chat', {
+      message,
+      history: chatHistory
+    });
+
+    addChatMessage(data.reply, 'ai');
+
+    chatHistory.push(
+      { role: 'user', text: message },
+      { role: 'model', text: data.reply }
+    );
+
+    chatHistory = chatHistory.slice(-12);
+
+    status.textContent = '';
+
+  } catch (error) {
+    addChatMessage(error.message, 'error');
+    status.textContent = 'The request could not be completed.';
+    checkConnection();
+
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Send';
+  }
+}
+
+// Clear conversation
+function clearChat() {
+  chatHistory = [];
+
+  const chatBox = document.getElementById('chatBox');
+  chatBox.replaceChildren();
+
+  addChatMessage(
+    'Conversation cleared. What would you like to learn today?',
+    'ai'
+  );
+
+  document.getElementById('chatStatus').textContent = '';
+}
+
+// Press Enter to send a message
+document.getElementById('chatInput').addEventListener('keydown', event => {
+  if (event.key === 'Enter' && !event.shiftKey) {
+    event.preventDefault();
+    sendMessage();
+  }
+});
+
+// Notes Maker and Quiz Generator
+async function generateContent(type) {
+  const topic = document.getElementById(`${type}Topic`).value.trim();
+  const details = document.getElementById(`${type}Details`).value.trim();
+
+  const status = document.getElementById(`${type}Status`);
+  const output = document.getElementById(`${type}Output`);
+
+  const button = document.querySelector(
+    `#${type} button.primary-btn`
+  );
+
+  if (!topic) {
+    status.textContent = 'Please enter a topic first.';
+    return;
+  }
+
+  button.disabled = true;
+  status.textContent = `StudyMate is creating your ${type}…`;
+
+  output.style.display = 'none';
+
+  try {
+    const data = await apiRequest('/api/generate', {
+      type,
+      topic,
+      details
+    });
+
+    output.textContent = data.result;
+    output.style.display = 'block';
+
+    status.textContent =
+      `Generated successfully with ${data.model || 'Gemini AI'}.`;
+
+  } catch (error) {
+    status.textContent = error.message;
+    checkConnection();
+
+  } finally {
+    button.disabled = false;
+  }
+}
+
+// Study Planner — tasks remain in this browser using localStorage
+let tasks = [];
+
+try {
+  const saved = JSON.parse(
+    localStorage.getItem('studymateTasks') || '[]'
+  );
+
+  tasks = Array.isArray(saved)
+    ? saved.filter(task => task && typeof task.text === 'string')
+    : [];
+
+} catch (_error) {
+  tasks = [];
+}
+
+function saveTasks() {
+  try {
+    localStorage.setItem(
+      'studymateTasks',
+      JSON.stringify(tasks)
+    );
+
+  } catch (_error) {
+    alert(
+      'Your browser could not save tasks. Check your browser storage settings.'
+    );
+  }
+
+  renderTasks();
+}
+
+function addTask() {
+  const input = document.getElementById('taskInput');
+  const text = input.value.trim();
+
+  if (!text) {
+    input.focus();
+    return;
+  }
+
+  tasks.push({
+    id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+    text,
+    done: false
+  });
+
+  input.value = '';
+  saveTasks();
+}
+
+function toggleTask(id) {
+  tasks = tasks.map(task =>
+    task.id === id
+      ? { ...task, done: !task.done }
+      : task
+  );
+
+  saveTasks();
+}
+
+function deleteTask(id) {
+  tasks = tasks.filter(task => task.id !== id);
+  saveTasks();
+}
+
+function renderTasks() {
+  const list = document.getElementById('taskList');
+
+  list.replaceChildren();
+
+  if (tasks.length === 0) {
+    const empty = document.createElement('li');
+    empty.className = 'empty';
+    empty.textContent = 'No study tasks yet. Add your first task!';
+
+    list.appendChild(empty);
+  }
+
+  tasks.forEach(task => {
+    const li = document.createElement('li');
+
+    li.className = `task-item${task.done ? ' done' : ''}`;
+
+    const checkbox = document.createElement('input');
+
+    checkbox.type = 'checkbox';
+    checkbox.checked = Boolean(task.done);
+
+    checkbox.setAttribute(
+      'aria-label',
+      `Mark ${task.text} as ${task.done ? 'incomplete' : 'complete'}`
+    );
+
+    checkbox.style.width = '17px';
+    checkbox.style.margin = '0';
+
+    checkbox.addEventListener('change', () => {
+      toggleTask(task.id);
+    });
+
+    const span = document.createElement('span');
+    span.textContent = task.text;
+
+    const button = document.createElement('button');
+
+    button.className = 'delete-btn';
+    button.type = 'button';
+    button.textContent = 'Delete';
+
+    button.addEventListener('click', () => {
+      deleteTask(task.id);
+    });
+
+    li.append(checkbox, span, button);
+    list.appendChild(li);
+  });
+
+  document.getElementById('taskCount').textContent =
+    tasks.length;
+
+  document.getElementById('completedCount').textContent =
+    tasks.filter(task => task.done).length;
+}
+
+// Press Enter to add a task
+document.getElementById('taskInput').addEventListener('keydown', event => {
+  if (event.key === 'Enter') {
+    addTask();
+  }
+});
+
+// Initial page setup
+renderTasks();
+checkConnection();
+</script>
+
+</body>
+</html>
